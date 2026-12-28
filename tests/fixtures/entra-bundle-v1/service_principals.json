@@ -1,0 +1,17 @@
+{
+  "format": "microsoft_graph_v1_service_principals",
+  "id": "nexus-service-principals",
+  "name": "NexusCorp service principals",
+  "captured_at": "2026-01-01T00:03:00Z",
+  "source": "Fictional service principals export",
+  "tenant_id": "nexus-tenant",
+  "pages": [{
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals",
+    "value": [
+      { "id": "principal-object", "appId": "shared-client", "displayName": "Risk Register",
+        "servicePrincipalType": "Application", "appOwnerOrganizationId": "nexus-tenant" },
+      { "id": "managed-object", "appId": "managed-client", "servicePrincipalType": "ManagedIdentity",
+        "appOwnerOrganizationId": "external-fixture-tenant" }
+    ]
+  }]
+}

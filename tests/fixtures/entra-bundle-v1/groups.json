@@ -1,0 +1,13 @@
+{
+  "format": "microsoft_graph_v1_groups",
+  "id": "nexus-groups",
+  "name": "NexusCorp groups",
+  "captured_at": "2026-01-01T00:01:00Z",
+  "source": "Fictional groups export",
+  "tenant_id": "nexus-tenant",
+  "pages": [{
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#groups",
+    "value": [{ "id": "group-a", "displayName": "Risk Review", "securityEnabled": true,
+                "isAssignableToRole": true, "members": [{ "id": "user-a" }] }]
+  }]
+}

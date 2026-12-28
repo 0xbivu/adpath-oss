@@ -1,0 +1,39 @@
+{
+  "format": "microsoft_graph_v1_group_memberships",
+  "tenant_id": "nexus-tenant",
+  "snapshot": {
+    "schema_version": 1,
+    "id": "nexus-membership",
+    "name": "Fictional Entra membership review",
+    "captured_at": "2026-01-03T12:00:00Z",
+    "source": "NexusCorp synthetic inventory and membership evidence",
+    "entities": [
+      {"id":"entra:nexus-tenant:guest-a","name":"Example guest","kind":"user","environment":"entra_id","authority":"nexus-tenant","guest":true,"properties":{"directory_object_id":"guest-a"},"evidence":"fixture users page 1 record 1"},
+      {"id":"entra:nexus-tenant:team-a","name":"Example team","kind":"group","environment":"entra_id","authority":"nexus-tenant","properties":{"directory_object_id":"team-a"},"evidence":"fixture groups page 1 record 1"},
+      {"id":"entra:nexus-tenant:reviewers","name":"Example team","kind":"group","environment":"entra_id","authority":"nexus-tenant","privileged":true,"properties":{"directory_object_id":"reviewers"},"evidence":"fixture groups page 1 record 2"},
+      {"id":"entra:nexus-tenant:managed-a","name":"Example service","kind":"managed_identity","environment":"entra_id","authority":"nexus-tenant","properties":{"directory_object_id":"managed-a"},"evidence":"fixture service principals page 1 record 1"}
+    ],
+    "relationships": []
+  },
+  "collections": [
+    {
+      "tenant_id":"nexus-tenant",
+      "request_path":"/v1.0/groups/reviewers/members",
+      "captured_at":"2026-01-03T11:58:00Z",
+      "page_count":2,
+      "record_count":2,
+      "pages":[
+        {"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#directoryObjects", "@odata.nextLink":"synthetic-continuation-marker", "value":[{"id":"guest-a","@odata.type":"#microsoft.graph.user"}]},
+        {"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#directoryObjects(id)", "value":[{"id":"team-a"}]}
+      ]
+    },
+    {
+      "tenant_id":"nexus-tenant",
+      "request_path":"/v1.0/groups/team-a/members",
+      "captured_at":"2026-01-03T11:59:00Z",
+      "page_count":1,
+      "record_count":1,
+      "pages":[{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#directoryObjects", "value":[{"id":"managed-a","@odata.type":"#microsoft.graph.servicePrincipal"}]}]
+    }
+  ]
+}

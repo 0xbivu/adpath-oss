@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "id": "nexuscorp-baseline",
+  "name": "NexusCorp synthetic baseline",
+  "captured_at": "2026-05-01T09:00:00Z",
+  "source": "NexusCorp demonstration (fictional authorized offline dataset)",
+  "entities": [
+    {
+      "id": "ad.domain",
+      "name": "NexusCorp AD",
+      "kind": "domain",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.domain",
+      "criticality": "critical"
+    },
+    {
+      "id": "ad.ou.services",
+      "name": "Services",
+      "kind": "organizational_unit",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.ou.services"
+    },
+    {
+      "id": "ad.user.support",
+      "name": "Support analyst",
+      "kind": "user",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.user.support",
+      "privileged": false,
+      "enabled": true
+    },
+    {
+      "id": "ad.user.backup",
+      "name": "Legacy backup operator",
+      "kind": "user",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.user.backup",
+      "privileged": true,
+      "enabled": true,
+      "last_activity_at": "2025-11-14T09:00:00Z",
+      "criticality": "high"
+    },
+    {
+      "id": "ad.user.auditor",
+      "name": "Controls auditor",
+      "kind": "user",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.user.auditor",
+      "privileged": false,
+      "enabled": true
+    },
+    {
+      "id": "ad.group.support",
+      "name": "Service Desk",
+      "kind": "group",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.group.support",
+      "privileged": false
+    },
+    {
+      "id": "ad.group.platform",
+      "name": "Platform Administrators",
+      "kind": "group",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.group.platform",
+      "privileged": true,
+      "criticality": "high"
+    },
+    {
+      "id": "ad.group.recovery",
+      "name": "Recovery Operators",
+      "kind": "group",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.group.recovery",
+      "privileged": true,
+      "criticality": "high"
+    },
+    {
+      "id": "ad.computer.files",
+      "name": "Records server",
+      "kind": "computer",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.computer.files",
+      "criticality": "critical"
+    },
+    {
+      "id": "ad.computer.test",
+      "name": "Test workstation",
+      "kind": "computer",
+      "environment": "active_directory",
+      "authority": "ad.nexuscorp.example",
+      "evidence": "Synthetic NexusCorp AD inventory record ad.computer.test",
+      "criticality": "standard"
+    },
+    {
+      "id": "entra.user.support",
+      "name": "Support analyst",
+      "kind": "user",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.user.support",
+      "privileged": false,
+      "enabled": false
+    },
+    {
+      "id": "entra.user.partner",
+      "name": "Support partner",
+      "kind": "user",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.user.partner",
+      "guest": true,
+      "enabled": true
+    },
+    {
+      "id": "entra.role.reader",
+      "name": "Directory Readers",
+      "kind": "directory_role",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.role.reader",
+      "privileged": false
+    },
+    {
+      "id": "entra.role.identity",
+      "name": "Identity Administrators",
+      "kind": "directory_role",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.role.identity",
+      "privileged": true,
+      "criticality": "critical"
+    },
+    {
+      "id": "entra.group.audit",
+      "name": "Audit reviewers",
+      "kind": "group",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.group.audit",
+      "privileged": false
+    },
+    {
+      "id": "entra.app.records",
+      "name": "Records inventory",
+      "kind": "application",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.app.records",
+      "criticality": "high"
+    },
+    {
+      "id": "entra.service.inventory",
+      "name": "Inventory synchronization",
+      "kind": "service_principal",
+      "environment": "entra_id",
+      "authority": "nexuscorp.example",
+      "evidence": "Synthetic NexusCorp Entra ID inventory record entra.service.inventory"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ad.edge.support-membership",
+      "from": "ad.user.support",
+      "to": "ad.group.support",
+      "kind": "member_of",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp membership extract row 1"
+    },
+    {
+      "id": "ad.edge.support-nested",
+      "from": "ad.group.support",
+      "to": "ad.group.platform",
+      "kind": "member_of",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp membership extract row 2"
+    },
+    {
+      "id": "ad.edge.platform-files",
+      "from": "ad.group.platform",
+      "to": "ad.computer.files",
+      "kind": "administers",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp asset administrator inventory row 1"
+    },
+    {
+      "id": "ad.edge.backup-recovery",
+      "from": "ad.user.backup",
+      "to": "ad.group.recovery",
+      "kind": "member_of",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp membership extract row 3"
+    },
+    {
+      "id": "ad.edge.recovery-platform",
+      "from": "ad.group.recovery",
+      "to": "ad.group.platform",
+      "kind": "member_of",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp membership extract row 4"
+    },
+    {
+      "id": "ad.edge.platform-recovery",
+      "from": "ad.group.platform",
+      "to": "ad.group.recovery",
+      "kind": "member_of",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp membership extract row 5"
+    },
+    {
+      "id": "ad.edge.support-tests",
+      "from": "ad.group.support",
+      "to": "ad.computer.test",
+      "kind": "administers",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp asset administrator inventory row 2"
+    },
+    {
+      "id": "ad.edge.audit-unverified",
+      "from": "ad.user.auditor",
+      "to": "ad.group.recovery",
+      "kind": "member_of",
+      "status": "unknown",
+      "evidence": "Synthetic NexusCorp ambiguous membership extract row 6"
+    },
+    {
+      "id": "ad.edge.domain-ou",
+      "from": "ad.domain",
+      "to": "ad.ou.services",
+      "kind": "contains",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp directory inventory row 1"
+    },
+    {
+      "id": "ad.edge.ou-files",
+      "from": "ad.ou.services",
+      "to": "ad.computer.files",
+      "kind": "contains",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp directory inventory row 2"
+    },
+    {
+      "id": "hybrid.edge.support",
+      "from": "ad.user.support",
+      "to": "entra.user.support",
+      "kind": "hybrid_link",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp directory synchronization inventory row 1"
+    },
+    {
+      "id": "entra.edge.partner-admin",
+      "from": "entra.user.partner",
+      "to": "entra.role.identity",
+      "kind": "role_assignment",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp tenant assignment extract row 1"
+    },
+    {
+      "id": "entra.edge.app-owner",
+      "from": "entra.service.inventory",
+      "to": "entra.app.records",
+      "kind": "owns",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp tenant ownership inventory row 1"
+    },
+    {
+      "id": "entra.edge.audit-reader",
+      "from": "entra.group.audit",
+      "to": "entra.role.reader",
+      "kind": "role_assignment",
+      "status": "observed",
+      "evidence": "Synthetic NexusCorp tenant assignment extract row 2"
+    }
+  ]
+}

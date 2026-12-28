@@ -1,0 +1,37 @@
+{
+  "format": "microsoft_graph_v1_users",
+  "id": "qa-entra-paging",
+  "name": "Synthetic Entra inventory",
+  "captured_at": "2026-06-01T00:00:00Z",
+  "source": "ADPath QA offline user inventory",
+  "tenant_id": "11111111-0000-0000-0000-000000000001",
+  "pages": [
+    {
+      "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users",
+      "@odata.nextLink": "https://graph.microsoft.com/v1.0/users?$skiptoken=synthetic-qa",
+      "value": [
+        {
+          "id": "11111111-0000-0000-0000-000000000101",
+          "displayName": "Shared display name",
+          "userType": "Guest",
+          "accountEnabled": false,
+          "onPremisesImmutableId": "synthetic-link-reference",
+          "signInActivity": {
+            "lastSignInDateTime": "2026-05-31T01:00:00Z",
+            "lastSuccessfulSignInDateTime": "2026-05-20T00:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users",
+      "value": [
+        {
+          "id": "11111111-0000-0000-0000-000000000102",
+          "displayName": "Shared display name",
+          "signInActivity": {"lastSignInDateTime": "2026-05-30T00:00:00Z"}
+        }
+      ]
+    }
+  ]
+}

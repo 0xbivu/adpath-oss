@@ -1,0 +1,13 @@
+{
+  "format": "microsoft_graph_v1_applications",
+  "id": "nexus-applications",
+  "name": "NexusCorp applications",
+  "captured_at": "2026-01-01T00:02:00Z",
+  "source": "Fictional applications export",
+  "tenant_id": "nexus-tenant",
+  "pages": [{
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#applications",
+    "value": [{ "id": "app-object", "appId": "shared-client", "displayName": "Risk Register",
+                "passwordCredentials": [{ "displayName": "synthetic credential placeholder" }] }]
+  }]
+}

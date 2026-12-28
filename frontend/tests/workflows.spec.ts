@@ -1,0 +1,160 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+test('opens the dashboard and passes WCAG AA checks in both themes', async ({ page }, info) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Assessment overview' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Synthetic development data' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Risk distribution' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('dashboard.png'), fullPage: true });
+  const audit = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect((await audit()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Direct administration of a sensitive asset' }).click();
+  await expect(page.getByRole('heading', { name: 'Direct administration of a sensitive asset' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back to findings' }).click();
+  await expect(page.getByRole('heading', { name: 'Assessment findings' })).toBeFocused();
+  await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect((await audit()).violations).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 840 });
+  const scores = page.getByRole('table');
+  await expect(scores.getByRole('columnheader', { name: 'Score' })).toHaveCSS('white-space', 'nowrap');
+  await expect(scores.getByRole('columnheader', { name: 'Confidence' })).toHaveCount(0);
+  await expect(scores.getByText('High confidence', { exact: true }).first()).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 840 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const newProject = page.getByRole('button', { name: 'New project' });
+  await expect(newProject).toBeVisible();
+  await expect(newProject.locator('span')).toBeHidden();
+  expect((await audit()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('button', { name: 'Identities', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Identity inventory' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('opens graph evidence and exports its diagram', async ({ page }, info) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Graph explorer', exact: true }).click();
+  await page.getByLabel('Inspect an identity').selectOption('ada');
+  await expect(page.getByText('Synthetic identity record ada', { exact: true })).toBeVisible();
+  await page.getByLabel('Inspect a relationship').selectOption('e1');
+  await expect(page.getByText('Synthetic source record e1 (observed).', { exact: true }).last()).toBeVisible();
+  await page.getByLabel('Relationship type').selectOption('hybrid_link');
+  await expect(page.getByLabel('Inspect a relationship').locator('option')).toHaveCount(2);
+  await page.screenshot({ path: info.outputPath('identity-graph.png'), fullPage: true });
+  const exported = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export diagram SVG' }).click();
+  const file = await exported;
+  expect(file.suggestedFilename()).toBe('adpath-identity-graph.svg');
+  const svg = await readFile((await file.path())!, 'utf8');
+  expect(svg).toContain('ADPath identity relationships');
+  expect(svg).not.toContain('<script');
+  const pendingPng = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export graph PNG' }).click();
+  const png = await readFile((await (await pendingPng).path())!);
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+});
+
+test('records a review and compares or simulates snapshot changes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Security findings' }).click();
+  await page.getByLabel('Filter by severity').selectOption('high');
+  await page.getByRole('button', { name: 'Guest directly assigned privileged access' }).click();
+  await page.getByLabel('Status').selectOption('risk_accepted');
+  await page.getByLabel('Review note').fill('Approved synthetic exception.');
+  await page.getByRole('button', { name: 'Save review' }).click();
+  await expect(page.getByText('Review saved.')).toBeVisible();
+  await page.getByText('Review history').click();
+  await expect(page.locator('details').getByText('Approved synthetic exception.')).toBeVisible();
+  await page.getByLabel('Retest snapshot').selectOption('oct-2026');
+  await page.getByRole('button', { name: 'Retest finding' }).click();
+  await expect(page.getByText('The finding was absent in the retest snapshot.')).toBeVisible();
+  await page.getByRole('button', { name: 'Snapshot comparison' }).click();
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(page.getByText('New findings 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Remediation', exact: true }).click();
+  await page.getByLabel('Relationship IDs').fill('e7');
+  await page.getByRole('button', { name: 'Simulate removal' }).click();
+  await expect(page.getByText('Resolved findings 1')).toBeVisible();
+});
+
+test('renders A4 and Letter PDFs and exports assessment files locally', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Reports', exact: true }).click();
+  await page.getByLabel('Client branding').fill('Northwind <Research> & Partners');
+  await page.getByLabel('Assessor').fill('Demo analyst');
+  await page.getByLabel('Start identity ID').fill('ada');
+  await page.getByLabel('Target identity ID').fill('controller');
+  await page.getByRole('button', { name: 'Preview report' }).click();
+  await expect(page.getByRole('heading', { name: 'Potential exposure paths' })).toBeVisible();
+  await expect(page.locator('.report-diagram')).toHaveCount(3);
+  const a4 = await page.pdf({ path: info.outputPath('assessment-a4.pdf'), preferCSSPageSize: true, printBackground: true });
+  expect(a4.subarray(0, 5).toString()).toBe('%PDF-');
+  await page.getByLabel('Page size').selectOption('Letter');
+  const letter = await page.pdf({ path: info.outputPath('assessment-letter.pdf'), preferCSSPageSize: true, printBackground: true });
+  expect(letter.subarray(0, 5).toString()).toBe('%PDF-');
+  for (const [button, ext] of [['HTML', 'html'], ['Markdown', 'md'], ['DOCX', 'docx'], ['JSON', 'json'], ['CSV', 'csv']]) {
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: button, exact: true }).click();
+    const download = await pending;
+    const file = await readFile((await download.path())!);
+    expect(download.suggestedFilename()).toBe(`adpath-nov-2026.${ext}`);
+    if (ext === 'docx') expect(file.subarray(0, 2).toString()).toBe('PK');
+    if (ext === 'html') expect(file.toString()).toContain('Northwind &lt;Research&gt; &amp; Partners');
+    if (ext === 'json') expect(JSON.parse(file.toString()).report.synthetic).toBe(true);
+    if (ext === 'csv') expect(file.toString()).toContain('"Confidence"');
+    await download.saveAs(info.outputPath(`assessment.${ext}`));
+  }
+  expect(errors).toEqual([]);
+});
+
+test('discloses path limits and keeps focused report exports within scope', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Access paths' }).click();
+  await page.getByLabel('Start identity ID').fill('ada');
+  await page.getByLabel('Target identity ID').fill('controller');
+  await page.getByText('Search scope and limits').click();
+  await page.getByLabel('Maximum depth').fill('2');
+  await page.getByRole('button', { name: 'Trace access' }).click();
+  await expect(page.getByText('Search limits reached (depth). Additional paths may exist.')).toBeVisible();
+  await page.getByLabel('Maximum depth').fill('8');
+  await page.getByRole('button', { name: 'Trace access' }).click();
+  await expect(page.getByRole('list', { name: 'Directed access diagram' }).getByRole('listitem')).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Reports', exact: true }).click();
+  await page.getByLabel('Report type').selectOption('finding');
+  await page.getByRole('combobox', { name: 'Finding', exact: true }).selectOption('guest_privileged_grant:guest:app-admin');
+  await page.getByRole('button', { name: 'Preview report' }).click();
+  await expect(page.getByRole('heading', { name: 'Guest directly assigned privileged access' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Service identity owns a sensitive object' })).toHaveCount(0);
+  const exported = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
+  const file = await exported;
+  const payload = JSON.parse(await readFile((await file.path())!, 'utf8'));
+  expect(payload.run.assessment.findings).toHaveLength(1);
+  expect(payload.run.assessment.findings[0].subject).toBe('guest');
+
+  await page.getByLabel('Report type').selectOption('comparison');
+  await page.getByLabel('Report baseline').selectOption('oct-2026');
+  await page.getByRole('button', { name: 'Preview report' }).click();
+  await expect(page.getByRole('heading', { name: 'Snapshot changes' })).toBeVisible();
+  await expect(page.getByText('guest_privileged_grant:guest:app-admin')).toBeVisible();
+
+  await page.getByLabel('Report type').selectOption('compliance');
+  await page.getByLabel('Framework or policy').fill('Northwind access policy');
+  await page.getByLabel('Controls and rules').fill('ACCESS-03, unknown_rule');
+  await page.getByRole('button', { name: 'Preview report' }).click();
+  await expect(page.getByRole('alert')).toContainText('catalog rule ID');
+  await page.getByLabel('Controls and rules').fill('ACCESS-03, guest_privileged_grant');
+  await page.getByRole('button', { name: 'Preview report' }).click();
+  await expect(page.getByRole('heading', { name: 'Mapped controls' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /ACCESS-03.*guest_privileged_grant:guest:app-admin/ })).toBeVisible();
+});

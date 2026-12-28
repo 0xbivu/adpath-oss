@@ -1,0 +1,59 @@
+name: Native release candidates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            binary: adpath
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            binary: adpath
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            binary: adpath.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Build, test and inventory the candidate
+        env:
+          ADPATH_TARGET: ${{ matrix.target }}
+          ADPATH_BINARY: ${{ matrix.binary }}
+        run: |
+          npm --prefix frontend ci --no-audit
+          npm --prefix frontend run build
+          cargo +1.100.1 build --locked --release --target "$ADPATH_TARGET" --bin adpath
+          cargo +1.100.1 test --locked --target "$ADPATH_TARGET" --all-targets
+          cargo +1.100.1 install --locked cargo-cyclonedx --version 0.5.10
+          cargo +1.100.1 cyclonedx --format json --spec-version 1.5 --target "$ADPATH_TARGET" --override-filename backend
+          npm --prefix frontend sbom --omit=dev --sbom-format=cyclonedx --sbom-type=application > frontend.cdx.json
+          git diff --exit-code -- Cargo.lock frontend/package-lock.json
+          "target/$ADPATH_TARGET/release/$ADPATH_BINARY" --json version
+          "target/$ADPATH_TARGET/release/$ADPATH_BINARY" --database "$RUNNER_TEMP/release-check.sqlite" --json demo
+          python packaging/package-native.py --binary "target/$ADPATH_TARGET/release/$ADPATH_BINARY" --target "$ADPATH_TARGET" --output candidate --bom backend.json --bom frontend.cdx.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: adpath-candidate-${{ matrix.target }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14

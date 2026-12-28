@@ -1,0 +1,49 @@
+{
+  "format": "microsoft_graph_v1_directory_role_assignments",
+  "tenant_id": "nexus-tenant",
+  "snapshot": {
+    "schema_version": 1, "id": "entra-role-fixture", "name": "NexusCorp role review",
+    "captured_at": "2026-04-07T09:30:00Z", "source": "Synthetic Microsoft Graph evidence",
+    "entities": [
+      {"id":"entra:nexus-tenant:guest-a","name":"Synthetic guest","kind":"user","environment":"entra_id","authority":"nexus-tenant","guest":true,"properties":{"directory_object_id":"guest-a"},"evidence":"Synthetic user inventory"},
+      {"id":"entra:nexus-tenant:reviewers","name":"Reviewers","kind":"group","environment":"entra_id","authority":"nexus-tenant","properties":{"directory_object_id":"reviewers"},"evidence":"Synthetic group inventory"},
+      {"id":"entra:nexus-tenant:app-object","name":"Nexus review app","kind":"application","environment":"entra_id","authority":"nexus-tenant","properties":{"directory_object_id":"app-object","application_client_id":"client-id"},"evidence":"Synthetic application inventory"}
+    ],
+    "relationships": [
+      {"id":"reviewer-membership","from":"entra:nexus-tenant:guest-a","to":"entra:nexus-tenant:reviewers","kind":"member_of","status":"observed","evidence":"Synthetic direct membership"}
+    ]
+  },
+  "role_definitions": {
+    "tenant_id":"nexus-tenant","request_path":"/v1.0/roleManagement/directory/roleDefinitions",
+    "captured_at":"2026-04-07T09:21:00Z","page_count":1,"record_count":2,
+    "pages":[
+      {
+        "@odata.context":"https://graph.microsoft.com/v1.0/$metadata#roleManagement/directory/roleDefinitions",
+        "value":[
+          {"id":"role-operate","displayName":"Nexus security operator","isBuiltIn":false,"isEnabled":true,"isPrivileged":true,"templateId":"operator-template"},
+          {"id":"role-review","displayName":"Nexus directory reviewer","isPrivileged":null}
+        ]
+      }
+    ]
+  },
+  "role_assignments": {
+    "tenant_id":"nexus-tenant","request_path":"/v1.0/roleManagement/directory/roleAssignments",
+    "captured_at":"2026-04-07T09:27:00Z","page_count":2,"record_count":3,
+    "pages":[
+      {
+        "@odata.context":"https://graph.microsoft.com/v1.0/$metadata#roleManagement/directory/roleAssignments",
+        "@odata.nextLink":"https://graph.microsoft.com/v1.0/roleManagement/directory/roleAssignments?$skiptoken=synthetic-continuation-marker",
+        "value":[
+          {"id":"grant-guest-operator","principalId":"guest-a","roleDefinitionId":"role-operate","directoryScopeId":"/","resourceScope":"/"},
+          {"id":"grant-guest-review","principalId":"guest-a","roleDefinitionId":"role-review","directoryScopeId":"/"}
+        ]
+      },
+      {
+        "@odata.context":"https://graph.microsoft.com/v1.0/$metadata#roleManagement/directory/roleAssignments",
+        "value":[
+          {"id":"grant-group-review","principalId":"reviewers","roleDefinitionId":"role-review","directoryScopeId":"/","appScopeId":null}
+        ]
+      }
+    ]
+  }
+}

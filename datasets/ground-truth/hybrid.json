@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "qa-hybrid-v1",
+  "name": "Synthetic hybrid directory",
+  "captured_at": "2026-06-01T00:00:00Z",
+  "source": "ADPath QA ground truth (synthetic)",
+  "entities": [
+    {"id":"cloud.svc","name":"Inventory sync","kind":"service_principal","environment":"entra_id","authority":"qa-cloud.example","evidence":"QA application inventory row 1"},
+    {"id":"ad.alex","name":"Alex Example","kind":"user","environment":"active_directory","authority":"qa-ad.example","privileged":false,"enabled":true,"evidence":"QA directory export row 1"},
+    {"id":"cloud.alex","name":"Alex Example","kind":"user","environment":"entra_id","authority":"qa-cloud.example","enabled":false,"evidence":"QA tenant export row 1"},
+    {"id":"ad.ops","name":"Operations","kind":"group","environment":"active_directory","authority":"qa-ad.example","privileged":false,"evidence":"QA directory export row 2"},
+    {"id":"ad.admins","name":"Infrastructure administrators","kind":"group","environment":"active_directory","authority":"qa-ad.example","criticality":"high","privileged":true,"evidence":"QA directory export row 3"},
+    {"id":"ad.asset","name":"Core file server","kind":"computer","environment":"active_directory","authority":"qa-ad.example","criticality":"critical","evidence":"QA directory export row 4"},
+    {"id":"ad.stale","name":"Backup operator","kind":"user","environment":"active_directory","authority":"qa-ad.example","criticality":"high","privileged":true,"enabled":true,"last_activity_at":"2026-03-03T00:00:00Z","evidence":"QA directory export row 5"},
+    {"id":"ad.unknown","name":"Unclassified group","kind":"group","environment":"active_directory","authority":"qa-ad.example","evidence":"QA directory export row 6"},
+    {"id":"ad.isolated","name":"Isolated test identity","kind":"user","environment":"active_directory","authority":"qa-ad.example","evidence":"QA directory export row 7"},
+    {"id":"cloud.guest","name":"External Example","kind":"user","environment":"entra_id","authority":"qa-cloud.example","guest":true,"enabled":true,"evidence":"QA tenant export row 2"},
+    {"id":"cloud.role","name":"Privileged operations role","kind":"directory_role","environment":"entra_id","authority":"qa-cloud.example","criticality":"high","privileged":true,"evidence":"QA tenant export row 3"},
+    {"id":"cloud.app","name":"Entitlement inventory","kind":"application","environment":"entra_id","authority":"qa-cloud.example","criticality":"high","evidence":"QA application inventory row 2"}
+  ],
+  "relationships": [
+    {"id":"ad.04","from":"ad.admins","to":"ad.asset","kind":"administers","status":"observed","evidence":"QA asset administrator export row 1"},
+    {"id":"ad.01","from":"ad.alex","to":"ad.ops","kind":"member_of","status":"observed","evidence":"QA membership export row 1"},
+    {"id":"ad.02","from":"ad.ops","to":"ad.admins","kind":"member_of","status":"observed","evidence":"QA membership export row 2"},
+    {"id":"ad.03","from":"ad.admins","to":"ad.ops","kind":"member_of","status":"observed","evidence":"QA membership export row 3"},
+    {"id":"ad.05","from":"ad.alex","to":"ad.unknown","kind":"member_of","status":"unknown","evidence":"QA membership export row 4 lacks verification"},
+    {"id":"ad.06","from":"ad.unknown","to":"ad.admins","kind":"member_of","status":"observed","evidence":"QA membership export row 5"},
+    {"id":"ad.07","from":"ad.alex","to":"cloud.alex","kind":"hybrid_link","status":"observed","evidence":"QA synchronization export row 1"},
+    {"id":"cloud.01","from":"cloud.guest","to":"cloud.role","kind":"role_assignment","status":"observed","evidence":"QA role assignment export row 1"},
+    {"id":"cloud.02","from":"cloud.svc","to":"cloud.app","kind":"owns","status":"observed","evidence":"QA ownership export row 1"}
+  ]
+}

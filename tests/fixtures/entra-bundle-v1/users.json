@@ -1,0 +1,19 @@
+{
+  "format": "microsoft_graph_v1_users",
+  "id": "nexus-users",
+  "name": "NexusCorp users",
+  "captured_at": "2026-01-01T00:00:00Z",
+  "source": "Fictional users export",
+  "tenant_id": "nexus-tenant",
+  "pages": [
+    {
+      "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users(id,displayName,userType)",
+      "@odata.nextLink": "https://graph.microsoft.com/v1.0/users?$skiptoken=synthetic",
+      "value": [{ "id": "user-a", "displayName": "Ada Example", "userType": "Member" }]
+    },
+    {
+      "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users(id,displayName,userType)",
+      "value": [{ "id": "user-b", "displayName": "Bennet Example", "userType": "Guest" }]
+    }
+  ]
+}

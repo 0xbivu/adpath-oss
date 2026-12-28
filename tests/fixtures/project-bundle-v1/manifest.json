@@ -1,0 +1,13 @@
+{
+  "format": "adpath_project_bundle_v1",
+  "project": {
+    "id": "nexuscorp-portable",
+    "title": "NexusCorp identity review",
+    "organization": "NexusCorp",
+    "scope": "Fictional NexusCorp baseline and saved review history",
+    "archived": true
+  },
+  "snapshot_count": 1,
+  "run_count": 2,
+  "review_count": 2
+}

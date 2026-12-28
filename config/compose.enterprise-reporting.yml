@@ -1,0 +1,4 @@
+services:
+  adpath:
+    build:
+      target: enterprise-reporting

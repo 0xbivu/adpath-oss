@@ -1,0 +1,14 @@
+{
+  "format": "adpath_entra_bundle_v1",
+  "id": "nexus-entra-inventory",
+  "name": "NexusCorp Entra inventory",
+  "captured_at": "2026-01-01T00:10:00Z",
+  "source": "Fictional NexusCorp Graph inventory",
+  "tenant_id": "nexus-tenant",
+  "collections": {
+    "users": { "pages": 2, "records": 2 },
+    "groups": { "pages": 1, "records": 1 },
+    "applications": { "pages": 1, "records": 1 },
+    "service_principals": { "pages": 1, "records": 2 }
+  }
+}

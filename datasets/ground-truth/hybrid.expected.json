@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "entities": 12,
+    "relationships": 9,
+    "explicitly_privileged": 3,
+    "privileged_classification_present": 5,
+    "observed_relationships": 8,
+    "membership_cycles": [["ad.admins", "ad.ops"]],
+    "access_components": 7,
+    "by_severity": {"informational":1,"low":1,"medium":3,"high":2}
+  },
+  "findings": [
+    {"id":"sensitive_asset_administration|ad.04","subject":"ad.admins","relationship":"ad.04","target":"ad.asset","base":60,"criticality_bonus":20,"score":80,"severity":"high"},
+    {"id":"guest_privileged_grant|cloud.01","subject":"cloud.guest","relationship":"cloud.01","target":"cloud.role","base":64,"criticality_bonus":10,"score":74,"severity":"high"},
+    {"id":"nested_privileged_group|ad.02","subject":"ad.ops","relationship":"ad.02","target":"ad.admins","base":55,"criticality_bonus":10,"score":65,"severity":"medium"},
+    {"id":"sensitive_ownership|cloud.02","subject":"cloud.svc","relationship":"cloud.02","target":"cloud.app","base":52,"criticality_bonus":10,"score":62,"severity":"medium"},
+    {"id":"stale_privileged_identity|ad.stale","subject":"ad.stale","relationship":null,"target":null,"base":48,"criticality_bonus":10,"score":58,"severity":"medium"},
+    {"id":"hybrid_enabled_mismatch|ad.07","subject":"ad.alex","relationship":"ad.07","target":"cloud.alex","base":38,"criticality_bonus":0,"score":38,"severity":"low"},
+    {"id":"unknown_relationship|ad.05","subject":"ad.alex","relationship":"ad.05","target":"ad.unknown","base":0,"criticality_bonus":0,"score":0,"severity":"informational"}
+  ],
+  "queries": [
+    {"from":"ad.alex","to":"ad.asset","relationships":[["ad.01","ad.02","ad.04"]]},
+    {"from":"ad.alex","to":"ad.unknown","relationships":[]},
+    {"from":"ad.asset","to":"ad.alex","relationships":[]},
+    {"from":"ad.alex","to":"cloud.alex","relationships":[]},
+    {"from":"cloud.guest","to":"cloud.role","relationships":[["cloud.01"]]},
+    {"from":"cloud.svc","to":"cloud.app","relationships":[]}
+  ],
+  "transitive_groups": ["ad.admins", "ad.ops"]
+}
